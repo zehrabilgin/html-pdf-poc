@@ -1,0 +1,30 @@
+services:
+  pdf-renderer:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:8091:8091"
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      PLAYWRIGHT_WS_URL: ws://playwright:3000/
+      GOTENBERG_URL: http://gotenberg:3000
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70
+    mem_limit: 1g
+    depends_on:
+      - playwright
+      - gotenberg
+
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    ports:
+      - "127.0.0.1:3000:3000"
+  playwright:
+    build: ./docker/playwright
+    init: true
+    working_dir: /home/pwuser
+    user: pwuser
+    shm_size: "1gb"
+    ports:
+      - "127.0.0.1:3001:3000"
+    mem_limit: 2g
